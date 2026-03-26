@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronograma de Lançamento – Empreendimento</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f4f3ef;color:#1a1a18;font-size:14px;line-height:1.6}
+
+  /* LOGIN */
+  #login-screen{position:fixed;inset:0;background:#f4f3ef;display:flex;align-items:center;justify-content:center;z-index:9999}
+  .login-box{background:#fff;border-radius:16px;border:0.5px solid #d3d1c7;padding:48px 40px;width:100%;max-width:380px;text-align:center}
+  .login-box .logo{width:48px;height:48px;background:#1a1a18;border-radius:12px;margin:0 auto 24px;display:flex;align-items:center;justify-content:center}
+  .login-box .logo span{color:#fff;font-size:22px;font-weight:700}
+  .login-box h2{font-size:18px;font-weight:600;margin-bottom:6px;color:#1a1a18}
+  .login-box p{font-size:13px;color:#888780;margin-bottom:28px}
+  .login-box input{width:100%;padding:12px 16px;border-radius:8px;border:0.5px solid #d3d1c7;font-size:20px;text-align:center;letter-spacing:8px;outline:none;background:#faf9f6;color:#1a1a18;transition:border .2s}
+  .login-box input:focus{border-color:#888780}
+  .login-box input.error{border-color:#E24B4A;background:#FCEBEB}
+  .login-box .err-msg{font-size:12px;color:#A32D2D;margin-top:8px;min-height:18px}
+  .login-box button{margin-top:20px;width:100%;padding:12px;background:#1a1a18;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s}
+  .login-box button:hover{opacity:.85}
+
+  /* CONTEÚDO */
+  #main{display:none}
+  header{background:#1a1a18;color:#fff;padding:32px 40px}
+  header h1{font-size:22px;font-weight:600;margin-bottom:4px}
+  header p{font-size:13px;color:#9c9a92}
+  .container{max-width:980px;margin:32px auto;padding:0 24px}
+
+  .summary{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px}
+  .card{flex:1;min-width:120px;background:#fff;border-radius:10px;padding:16px;border:0.5px solid #d3d1c7}
+  .card .num{font-size:22px;font-weight:600;margin-bottom:2px}
+  .card .lbl{font-size:11px;color:#5f5e5a;text-transform:uppercase;letter-spacing:.04em}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block}
+  .projetos{background:#EEEDFE;color:#3C3489}
+  .marketing{background:#FAEEDA;color:#633806}
+  .juridico{background:#E1F5EE;color:#085041}
+  .comercial{background:#FAECE7;color:#712B13}
+  .tech{background:#E6F1FB;color:#0C447C}
+  .multi{background:#F1EFE8;color:#444441}
+  .mkt-com{background:#FDF3E3;color:#7A4A10}
+
+  .stage{background:#fff;border-radius:10px;border:0.5px solid #d3d1c7;margin-bottom:12px;overflow:hidden}
+  .stage-header{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;user-select:none}
+  .stage-header:hover{background:#f8f7f3}
+  .stage-num{font-size:18px;font-weight:700;color:#d3d1c7;min-width:32px}
+  .stage-title{font-size:14px;font-weight:600;flex:1}
+  .chevron{font-size:14px;color:#b4b2a9;transition:transform .2s;margin-left:8px}
+  .chevron.open{transform:rotate(90deg)}
+
+  .stage-body{display:none;border-top:0.5px solid #ede9e0;padding:16px 18px}
+  .stage-body.open{display:block}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#888780;padding:7px 8px;border-bottom:0.5px solid #d3d1c7;text-align:left;background:#faf9f6}
+  tbody td{font-size:12px;padding:7px 8px;border-bottom:0.5px solid #edeae3;color:#2c2c2a;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#faf9f6}
+  .eap-col{color:#b4b2a9;font-size:11px;width:44px}
+  .dep-col{width:150px}
+  .rel-col{width:200px;font-size:11px;line-height:1.8}
+  .rel-pill{display:inline-block;background:#f4f3ef;border-radius:4px;padding:2px 7px;margin:2px 2px 2px 0;font-size:10px;color:#444441;border:0.5px solid #d3d1c7;line-height:1.5}
+  .empty{color:#d3d1c7;font-size:11px}
+
+  footer{text-align:center;padding:32px 24px;font-size:11px;color:#888780}
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo"><span>C</span></div>
+    <h2>Acesso restrito</h2>
+    <p>Digite a senha para visualizar o cronograma</p>
+    <input type="password" id="pwd-input" maxlength="10" placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="err-msg" id="err-msg"></div>
+    <button onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<div id="main">
+  <header>
+    <h1>Cronograma de Lançamento — Empreendimento</h1>
+    <p>Documento gerado em 26/03/2026 &nbsp;·&nbsp; 12 etapas &nbsp;·&nbsp; 5 departamentos</p>
+  </header>
+
+  <div class="container">
+    <div class="summary">
+      <div class="card"><div class="num">12</div><div class="lbl">Etapas</div></div>
+      <div class="card"><div class="num">82</div><div class="lbl">Atividades</div></div>
+      <div class="card"><div class="num" style="color:#3C3489">6</div><div class="lbl">Projetos</div></div>
+      <div class="card"><div class="num" style="color:#633806">3</div><div class="lbl">Marketing</div></div>
+      <div class="card"><div class="num" style="color:#085041">2</div><div class="lbl">Jurídico</div></div>
+      <div class="card"><div class="num" style="color:#712B13">1</div><div class="lbl">Comercial</div></div>
+      <div class="card"><div class="num" style="color:#0C447C">1</div><div class="lbl">Tech</div></div>
+    </div>
+    <div class="legend">
+      <span class="badge projetos">Projetos</span>
+      <span class="badge marketing">Marketing</span>
+      <span class="badge juridico">Jurídico</span>
+      <span class="badge comercial">Comercial</span>
+      <span class="badge tech">Tech</span>
+      <span class="badge multi">Projetos + Jurídico</span>
+      <span class="badge mkt-com">Marketing + Comercial</span>
+    </div>
+    <div id="stages"></div>
+  </div>
+  <footer>Cronograma de Lançamento · Documento interno · Todos os direitos reservados</footer>
+</div>
+
+<script>
+function doLogin(){
+  const v=document.getElementById("pwd-input").value;
+  const inp=document.getElementById("pwd-input");
+  const err=document.getElementById("err-msg");
+  if(v==="2486"){
+    document.getElementById("login-screen").style.display="none";
+    document.getElementById("main").style.display="block";
+  } else {
+    inp.classList.add("error");
+    err.textContent="Senha incorreta. Tente novamente.";
+    inp.value="";
+    setTimeout(()=>inp.classList.remove("error"),1500);
+  }
+}
+
+const items={
+  "1.1":{name:"Realizar estudo inicial de arquitetura + Quadro de áreas",dept:"projetos",pred:[],suc:[]},
+  "1.2":{name:"Elaborar custo de projetos e aprovações",dept:"projetos",pred:[],suc:[]},
+  "1.3":{name:"Realizar pesquisa de mercado",dept:"projetos",pred:[],suc:[]},
+  "1.4":{name:"Elaborar orçamento paramétrico inicial",dept:"projetos",pred:[],suc:[]},
+  "1.5":{name:"Aprovação da viabilidade (orçamento + avos)",dept:"projetos",pred:["3.11","1.2","1.4","1.3"],suc:["10.3"]},
+  "2.1":{name:"Elaborar levantamento topográfico",dept:"projetos",pred:[],suc:[]},
+  "2.2":{name:"Realizar briefing do produto",dept:"projetos",pred:[],suc:[]},
+  "2.3":{name:"Contratar equipe de ARQ + DEC + PAIS",dept:"projetos",pred:[],suc:[]},
+  "3.1":{name:"Contratar projetistas complementares",dept:"projetos",pred:[],suc:[]},
+  "3.2":{name:"Desenvolver conceito de DEC + PAIS",dept:"projetos",pred:[],suc:[]},
+  "3.3":{name:"Apresentar conceito de DEC + PAIS (1ª apresentação)",dept:"projetos",pred:[],suc:[]},
+  "3.4":{name:"Apresentar conceito de DEC + PAIS (2ª apresentação)",dept:"projetos",pred:[],suc:[]},
+  "3.5":{name:"Apresentar conceito de DEC + PAIS (3ª apresentação)",dept:"projetos",pred:[],suc:[]},
+  "3.6":{name:"Aprovar conceito de paisagismo",dept:"projetos",pred:["3.9"],suc:[]},
+  "3.7":{name:"Realizar atualização do projeto arquitetônico",dept:"projetos",pred:["3.11"],suc:[]},
+  "3.8":{name:"Aprovar conceito de interiores",dept:"projetos",pred:["3.10"],suc:[]},
+  "3.9":{name:"Desenvolver projeto de paisagismo p/ imagens de venda",dept:"projetos",pred:["3.6"],suc:["3.11","6.6","6.5","6.4","6.3","6.8","6.7","4.6"]},
+  "3.10":{name:"Desenvolver projeto de interiores p/ imagens de venda",dept:"projetos",pred:["3.8"],suc:["6.3","4.6","6.6","6.5","6.4","6.8","6.7","3.11"]},
+  "3.11":{name:"Elaborar orçamento para tabela de vendas",dept:"projetos",pred:["3.9","3.7","3.10"],suc:["1.5","3.13","3.12"]},
+  "3.12":{name:"Elaborar memorial descritivo de clientes",dept:"projetos",pred:["3.11"],suc:["10.2","10.8","9.1"]},
+  "3.13":{name:"Elaborar caderno de vendas",dept:"projetos",pred:["3.11"],suc:["10.2"]},
+  "4.1":{name:"Deliberação favorável – COMAR",dept:"projetos",pred:[],suc:[]},
+  "4.2":{name:"Viabilidade técnica – COSANPA",dept:"projetos",pred:[],suc:[]},
+  "4.3":{name:"Licença de instalação e licença provisória – SEMMA",dept:"projetos",pred:[],suc:[]},
+  "4.4":{name:"Viabilidade técnica – SESAN",dept:"projetos",pred:[],suc:[]},
+  "4.5":{name:"Projeto aprovado SEINFRA",dept:"projetos",pred:["9.1"],suc:[]},
+  "4.6":{name:"Aprovação – CBM",dept:"projetos",pred:["3.10","3.9"],suc:[]},
+  "4.7":{name:"Anuência – SEGBEL",dept:"projetos",pred:[],suc:[]},
+  "5.1":{name:"Contratar agência de publicidade",dept:"marketing",pred:[],suc:[]},
+  "5.2":{name:"Desenvolver cronograma de lançamento",dept:"marketing",pred:[],suc:[]},
+  "5.3":{name:"Desenvolver campanha + conceito + logo",dept:"marketing",pred:[],suc:[]},
+  "5.4":{name:"Aprovar campanha + conceito + logo",dept:"marketing",pred:[],suc:["5.14","5.7"]},
+  "5.5":{name:"Definir roteiro do VT",dept:"marketing",pred:["5.6"],suc:[]},
+  "5.6":{name:"Produzir e aprovar o VT",dept:"marketing",pred:["5.5"],suc:[]},
+  "5.7":{name:"Desenvolver mini book digital",dept:"marketing",pred:["5.4"],suc:["5.8"]},
+  "5.8":{name:"Aprovar mini book digital",dept:"marketing",pred:["5.7"],suc:["5.9"]},
+  "5.9":{name:"Produzir mini book digital",dept:"marketing",pred:["5.8"],suc:[]},
+  "5.10":{name:"Desenvolver book de vendas",dept:"marketing",pred:["5.11"],suc:[]},
+  "5.11":{name:"Aprovar book de vendas",dept:"marketing",pred:["5.10"],suc:["5.12"]},
+  "5.12":{name:"Produzir book de vendas",dept:"marketing",pred:["5.11"],suc:["12.1"]},
+  "5.13":{name:"Aprovar estratégias on e off",dept:"marketing",pred:[],suc:["5.14"]},
+  "5.14":{name:"Teaser",dept:"marketing",pred:["5.13","5.4"],suc:[]},
+  "5.15":{name:"Sustentação",dept:"marketing",pred:[],suc:[]},
+  "5.16":{name:"Desenvolver cronograma de eventos",dept:"marketing",pred:[],suc:[]},
+  "5.17":{name:"Elaborar comunicação visual do terreno",dept:"marketing",pred:["5.18"],suc:[]},
+  "5.18":{name:"Instalar comunicação visual do terreno",dept:"marketing",pred:["5.17"],suc:[]},
+  "6.1":{name:"Definir escopo e quantidade de imagens/vídeos",dept:"marketing",pred:[],suc:[]},
+  "6.2":{name:"Contratar desenvolvedor de imagens",dept:"marketing",pred:["6.9"],suc:[]},
+  "6.3":{name:"Pacote 1 de imagens",dept:"marketing",pred:["3.10","3.9"],suc:[]},
+  "6.4":{name:"Pacote 2 de imagens",dept:"marketing",pred:["3.10","3.9"],suc:[]},
+  "6.5":{name:"Pacote 3 de imagens",dept:"marketing",pred:["3.10","3.9"],suc:[]},
+  "6.6":{name:"Pacote 4 de imagens",dept:"marketing",pred:["3.10","3.9"],suc:[]},
+  "6.7":{name:"Pacote 5 de imagens",dept:"marketing",pred:["3.10","3.9"],suc:[]},
+  "6.8":{name:"Pacote 6 de imagens",dept:"marketing",pred:["3.10","3.9"],suc:[]},
+  "6.9":{name:"Definir cronograma de entregas",dept:"marketing",pred:["6.2"],suc:[]},
+  "6.10":{name:"Desenvolver filmes",dept:"marketing",pred:[],suc:[]},
+  "7.1":{name:"Realizar abertura da SPE",dept:"juridico",pred:[],suc:[]},
+  "7.2":{name:"Realizar abertura da conta bancária",dept:"juridico",pred:[],suc:[]},
+  "7.3":{name:"Realizar alteração contratual",dept:"juridico",pred:[],suc:[]},
+  "8.1":{name:"Obter aforamento SPU",dept:"juridico",pred:[],suc:[]},
+  "8.2":{name:"Realizar desapropriação do terreno",dept:"juridico",pred:["8.3"],suc:[]},
+  "8.3":{name:"Registrar arrematação do terreno para CAP",dept:"juridico",pred:["8.2"],suc:["9.7","8.5","8.4"]},
+  "8.4":{name:"Realizar retificação metragem da área",dept:"juridico",pred:["8.3"],suc:[]},
+  "8.5":{name:"Integralizar ao capital social da Malta",dept:"juridico",pred:["8.3"],suc:[]},
+  "9.1":{name:"Elaborar memorial de incorporação e quadros NBR",dept:"projetos",pred:["4.5","3.12"],suc:["9.2"]},
+  "9.2":{name:"Aprovar ou solicitar ajustes do memorial e quadro NBR",dept:"projetos",pred:["9.1"],suc:["9.3"]},
+  "9.3":{name:"Concluir memorial de incorporação e quadros NBR",dept:"juridico",pred:["9.2"],suc:["9.4"]},
+  "9.4":{name:"Elaborar minuta de contrato",dept:"juridico",pred:["9.3"],suc:["9.5"]},
+  "9.5":{name:"Aprovação da minuta de contrato (diretoria)",dept:"juridico",pred:["9.4"],suc:["9.6"]},
+  "9.6":{name:"Elaborar convenção de condomínio",dept:"juridico",pred:["9.5"],suc:[]},
+  "9.7":{name:"Solicitar certidões negativas",dept:"juridico",pred:["8.3"],suc:["9.8"]},
+  "9.8":{name:"Prenotação (cartório)",dept:"juridico",pred:["9.7"],suc:["9.9"]},
+  "9.9":{name:"Cumprimento de nota de análise",dept:"juridico",pred:["9.8"],suc:["9.10"]},
+  "9.10":{name:"Registro da incorporação imobiliária",dept:"juridico",pred:["9.9"],suc:["12.2","10.7"]},
+  "9.11":{name:"Elaborar planta de contrato e mapa de vagas",dept:"projetos",pred:[],suc:[]},
+  "10.1":{name:"Definir estratégias de vendas",dept:"comercial",pred:[],suc:[]},
+  "10.2":{name:"Realizar treinamento dos corretores",dept:"comercial",pred:["3.13","3.12"],suc:[]},
+  "10.3":{name:"Elaborar tabela de vendas",dept:"comercial",pred:["1.5"],suc:["10.8","10.9"]},
+  "10.4":{name:"Definir comissão de vendas – imobiliárias parceiras",dept:"comercial",pred:["10.9"],suc:[]},
+  "10.5":{name:"Elaborar pesquisa de mercado",dept:"comercial",pred:[],suc:[]},
+  "10.6":{name:"Analisar a concorrência (p/ treinamento com corretores)",dept:"comercial",pred:[],suc:[]},
+  "10.7":{name:"Elaborar ficha proposta e disponibilidade",dept:"comercial",pred:["9.10"],suc:[]},
+  "10.8":{name:"Elaborar pré-contrato",dept:"comercial",pred:["10.3","3.12"],suc:[]},
+  "10.9":{name:"Definir metas",dept:"comercial",pred:["10.3"],suc:["10.4"]},
+  "10.10":{name:"Evento Raízes Talks (pré-lançamento)",dept:"mkt-com",pred:[],suc:[]},
+  "10.11":{name:"Quadra meetings (cliente)",dept:"comercial",pred:[],suc:[]},
+  "11.1":{name:"Proposta automação",dept:"tech",pred:[],suc:[]},
+  "11.2":{name:"Projeto de interiores + proposta de automação | simulador mini golfe",dept:"tech",pred:[],suc:[]},
+  "11.3":{name:"Proposta boliche",dept:"tech",pred:[],suc:[]},
+  "12.1":{name:"Lançamento crítico",dept:"multi",pred:["5.12"],suc:[]},
+  "12.2":{name:"Lançamento ideal",dept:"multi",pred:["9.10"],suc:[]},
+};
+
+const stages=[
+  {id:"1",title:"Viabilidade",dept:"projetos",keys:["1.1","1.2","1.3","1.4","1.5"]},
+  {id:"2",title:"Atividades Iniciais",dept:"projetos",keys:["2.1","2.2","2.3"]},
+  {id:"3",title:"Estudo Preliminar",dept:"projetos",keys:["3.1","3.2","3.3","3.4","3.5","3.6","3.7","3.8","3.9","3.10","3.11","3.12","3.13"]},
+  {id:"4",title:"Aprovações",dept:"projetos",keys:["4.1","4.2","4.3","4.4","4.5","4.6","4.7"]},
+  {id:"5",title:"Marketing",dept:"marketing",keys:["5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","5.9","5.10","5.11","5.12","5.13","5.14","5.15","5.16","5.17","5.18"]},
+  {id:"6",title:"Imagens de Venda",dept:"marketing",keys:["6.1","6.2","6.3","6.4","6.5","6.6","6.7","6.8","6.9","6.10"]},
+  {id:"7",title:"Regularização SPE",dept:"juridico",keys:["7.1","7.2","7.3"]},
+  {id:"8",title:"Regularização do Terreno",dept:"juridico",keys:["8.1","8.2","8.3","8.4","8.5"]},
+  {id:"9",title:"Registro de Incorporação Imobiliária",dept:"multi",keys:["9.1","9.2","9.3","9.4","9.5","9.6","9.7","9.8","9.9","9.10","9.11"]},
+  {id:"10",title:"Preparação para Vendas",dept:"mkt-com",keys:["10.1","10.2","10.3","10.4","10.5","10.6","10.7","10.8","10.9","10.10","10.11"]},
+  {id:"11",title:"Tech",dept:"tech",keys:["11.1","11.2","11.3"]},
+  {id:"12",title:"Lançamento",dept:"multi",keys:["12.1","12.2"]},
+];
+
+const deptLabel={projetos:"Projetos",marketing:"Marketing",juridico:"Jurídico",comercial:"Comercial",tech:"Tech",multi:"Projetos + Jurídico","mkt-com":"Marketing + Comercial"};
+
+function getName(eap){return items[eap]?items[eap].name:eap}
+function pills(arr){
+  if(!arr||!arr.length)return'<span class="empty">—</span>';
+  return arr.map(k=>`<span class="rel-pill">${getName(k)}</span>`).join("");
+}
+
+const cont=document.getElementById("stages");
+stages.forEach(s=>{
+  const rows=s.keys.map(k=>{
+    const i=items[k];
+    return`<tr>
+      <td class="eap-col">${k}</td>
+      <td>${i.name}</td>
+      <td class="dep-col"><span class="badge ${i.dept}">${deptLabel[i.dept]}</span></td>
+      <td class="rel-col">${pills(i.pred)}</td>
+      <td class="rel-col">${pills(i.suc)}</td>
+    </tr>`;
+  }).join("");
+  const div=document.createElement("div");
+  div.className="stage";
+  div.innerHTML=`
+    <div class="stage-header" onclick="toggle('b${s.id}','ch${s.id}')">
+      <span class="stage-num">${s.id}</span>
+      <span class="stage-title">${s.title}</span>
+      <span class="badge ${s.dept}">${deptLabel[s.dept]}</span>
+      <span class="chevron" id="ch${s.id}">›</span>
+    </div>
+    <div class="stage-body" id="b${s.id}">
+      <table>
+        <thead><tr>
+          <th style="width:44px">EAP</th>
+          <th>Atividade</th>
+          <th style="width:150px">Departamento</th>
+          <th style="width:200px">Predecessor</th>
+          <th style="width:200px">Sucessor</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  cont.appendChild(div);
+});
+
+function toggle(bid,cid){
+  document.getElementById(bid).classList.toggle("open");
+  document.getElementById(cid).classList.toggle("open");
+}
+</script>
+</body>
+</html>
